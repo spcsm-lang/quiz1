@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R Programming Fundamentals Quiz</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for better readability and structure */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .question-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .option-label {
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .option-label:hover {
+            background-color: #f1f5f9; /* slate-100 */
+        }
+        .selected {
+            border-color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+        }
+        .correct-answer {
+            background-color: #d1fae5; /* green-100 */
+            border-color: #10b981; /* green-500 */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+        }
+        .rationale-box {
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-3xl mx-auto">
+        <header class="text-center mb-10 p-6 bg-white rounded-xl shadow-lg border-b-4 border-blue-500">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800">R Programming Fundamentals Quiz</h1>
+            <p class="text-lg text-gray-600 mt-2">Test your knowledge on basic R syntax and data structures.</p>
+        </header>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="space-y-8 mb-10">
+            <!-- Questions will be rendered here by JavaScript -->
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center sticky bottom-0 bg-white p-4 rounded-t-xl shadow-2xl border-t border-gray-200">
+            <button id="submit-button" onclick="submitQuiz()" class="w-full sm:w-1/2 px-8 py-3 bg-blue-600 text-white font-semibold text-xl rounded-lg shadow-md hover:bg-blue-700 transition duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                Submit Quiz
+            </button>
+        </div>
+
+        <!-- Results Modal/Container -->
+        <div id="results-container" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white rounded-xl p-8 max-w-lg w-full shadow-2xl transform transition-all duration-300">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-800">Quiz Results</h2>
+                <p id="score-display" class="text-4xl font-extrabold text-center mb-6 text-blue-600">-- / --</p>
+                <p id="grade-message" class="text-lg text-center mb-6 text-gray-700"></p>
+                <div class="flex justify-center">
+                    <button onclick="window.location.reload()" class="px-6 py-2 bg-green-500 text-white font-semibold rounded-lg shadow hover:bg-green-600 transition duration-200">
+                        Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. QUIZ DATA AS NATIVE JAVASCRIPT OBJECTS ---
+        const questionsData = [
+            {
+                question: "Which of the following is the preferred **assignment operator** for creating variables in R?",
+                options: [
+                    { text: "=", isCorrect: false, rationale: "The single equals sign (`=`) is primarily recommended for specifying arguments within a function call." },
+                    { text: "<-", isCorrect: true, rationale: "The `<-` operator is the most conventional and recommended way to assign values to variables in R." },
+                    { text: ":", isCorrect: false, rationale: "The `:` operator is used to create a sequence of numbers, not to assign a value to a variable." },
+                    { text: "->", isCorrect: false, rationale: "This is a valid reverse assignment operator, but not the primary assignment method." },
+                ]
+            },
+            {
+                question: "Which function is fundamentally used to create a simple **vector** of values in R?",
+                options: [
+                    { text: "list()", isCorrect: false, rationale: "The `list()` function creates a list, which can hold elements of different types." },
+                    { text: "c()", isCorrect: true, rationale: "The `c()` function, short for 'combine' or 'concatenate', is the primary way to create a vector." },
+                    { text: "vector()", isCorrect: false, rationale: "The `vector()` function is often used to create an empty, initialized vector." },
+                    { text: "array()", isCorrect: false, rationale: "The `array()` function is used to create multi-dimensional data structures." },
+                ]
+            },
+            {
+                question: "Which data structure in R is best suited for storing a **tabular dataset** (like a spreadsheet with columns of different data types)?",
+                options: [
+                    { text: "Vector", isCorrect: false, rationale: "A vector can only hold data of a single type." },
+                    { text: "Matrix", isCorrect: false, rationale: "A matrix is two-dimensional but must have elements of the same type." },
+                    { text: "Data Frame", isCorrect: true, rationale: "A Data Frame is a list of vectors of equal length, allowing columns to have different data types." },
+                    { text: "List", isCorrect: false, rationale: "A list is a generic recursive structure, not specifically optimized for rectangular datasets like a Data Frame." },
+                ]
+            },
+            {
+                question: "If you define a variable `x <- c(10, 20, 30.5)`, what is the most specific *type* of data stored in `x` by default?",
+                options: [
+                    { text: "character", isCorrect: false, rationale: "This type is for text and strings." },
+                    { text: "integer", isCorrect: false, rationale: "The presence of a decimal number (30.5) forces the entire vector to be stored as double to maintain precision." },
+                    { text: "logical", isCorrect: false, rationale: "This type is only for TRUE or FALSE values." },
+                    { text: "double", isCorrect: true, rationale: "In R, the `numeric` class is stored as type 'double' by default to accommodate both integer and decimal numbers with high precision." },
+                ]
+            },
+            {
+                question: "What is the result of the following R code: `c(5, 10, 15) * 2`?",
+                options: [
+                    { text: "c(5, 10, 15, 5, 10, 15)", isCorrect: false, rationale: "This would be the result of repeating the vector, not multiplying it." },
+                    { text: "c(10, 20, 30)", isCorrect: true, rationale: "R's vectorization applies the scalar multiplication of 2 to every element in the vector individually." },
+                    { text: "2", isCorrect: false, rationale: "The result is a new vector, not a single scalar value." },
+                    { text: "An Error", isCorrect: false, rationale: "R handles operations between a vector and a scalar element-wise without generating an error." },
+                ]
+            },
+            {
+                question: "Given a vector `my_data <- c('A', 'B', 'C')`, how do you access the value 'B'?",
+                options: [
+                    { text: "my_data(2)", isCorrect: false, rationale: "Parentheses are used to call functions, not for subsetting vector elements." },
+                    { text: "my_data[1]", isCorrect: false, rationale: "This will return the *first* element, 'A', because R uses 1-based indexing." },
+                    { text: "my_data[2]", isCorrect: true, rationale: "Since R is 1-based, the second element of the vector is accessed using the index 2 inside square brackets." },
+                    { text: "my_data[[2]]", isCorrect: false, rationale: "The standard convention is to use single square brackets `[]` for subsetting vectors." },
+                ]
+            },
+            {
+                question: "Which R operator is used to check if two values are *exactly* **equal**?",
+                options: [
+                    { text: "=", isCorrect: false, rationale: "The single equals sign is used for assignment or specifying function arguments." },
+                    { text: "!=", isCorrect: false, rationale: "This operator checks for inequality (not equal to)." },
+                    { text: "===", isCorrect: false, rationale: "This is not a standard R operator." },
+                    { text: "==", isCorrect: true, rationale: "The double equals sign (`==`) is the correct relational operator for testing if two values are equal in R." },
+                ]
+            },
+            {
+                question: "What is the result of the logical operation `(10 > 5) & (5 < 3)` in R?",
+                options: [
+                    { text: "TRUE", isCorrect: false, rationale: "The second condition `5 < 3` is FALSE. The `&` (AND) operator requires both to be TRUE to return TRUE." },
+                    { text: "FALSE", isCorrect: true, rationale: "The expression evaluates to `TRUE & FALSE`. Since the `&` (AND) operator returns TRUE only if both sides are TRUE, the result is FALSE." },
+                    { text: "1", isCorrect: false, rationale: "The direct result of the logical operation is a boolean value (TRUE or FALSE)." },
+                    { text: "An Error", isCorrect: false, rationale: "This is a valid logical operation that will successfully execute." },
+                ]
+            },
+            {
+                question: "Which of the following commands is used to explicitly **load a package** that has already been installed on your system?",
+                options: [
+                    { text: "install.packages()", isCorrect: false, rationale: "This function is used to download and install a package, not to load it for use." },
+                    { text: "require()", isCorrect: false, rationale: "The `library()` function is the more commonly used and preferred function for attaching packages." },
+                    { text: "load.package()", isCorrect: false, rationale: "This is not a standard R function for loading packages." },
+                    { text: "library()", isCorrect: true, rationale: "The `library()` function is the correct and most common way to load an installed package, making its functions and data available in the current R session." },
+                ]
+            },
+            {
+                question: "What is the correct syntax for a basic **`if` statement** in R?",
+                options: [
+                    { text: "if [condition] { expression }", isCorrect: false, rationale: "Square brackets `[]` are used for subsetting, not for enclosing the condition in an `if` statement." },
+                    { text: "if condition then expression", isCorrect: false, rationale: "This uses syntax from other languages like Pascal, not the required R syntax." },
+                    { text: "if (condition) expression", isCorrect: false, rationale: "The most robust syntax requires curly braces to contain the block of code to be executed." },
+                    { text: "if (condition) { expression }", isCorrect: true, rationale: "This is the correct and standard R syntax: parentheses for the condition and curly braces for the code block." },
+                ]
+            }
+        ];
+
+        // Store user's selected answers (index of the chosen option for each question)
+        const userAnswers = new Array(questionsData.length).fill(null);
+        let quizSubmitted = false;
+
+        /**
+         * Renders the entire quiz structure.
+         */
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            questionsData.forEach((qData, qIndex) => {
+                const qElement = document.createElement('div');
+                qElement.className = 'question-card bg-white p-6 rounded-lg shadow-md border-t-4 border-gray-300';
+                qElement.id = `question-${qIndex}`;
+
+                // 1. Question Title
+                qElement.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                        ${qIndex + 1}. ${qData.question}
+                    </h3>
+                    <div id="options-${qIndex}" class="space-y-3">
+                        <!-- Options will go here -->
+                    </div>
+                    <div id="feedback-${qIndex}" class="mt-4 p-3 rounded-lg text-sm hidden rationale-box">
+                        <!-- Feedback will be rendered here after submission -->
+                    </div>
+                `;
+
+                const optionsContainer = qElement.querySelector(`#options-${qIndex}`);
+
+                // 2. Options
+                qData.options.forEach((option, oIndex) => {
+                    const optionId = `q${qIndex}o${oIndex}`;
+                    
+                    const label = document.createElement('label');
+                    label.className = 'option-label flex items-center p-3 border border-gray-300 rounded-md transition duration-150 ease-in-out';
+                    label.htmlFor = optionId;
+
+                    label.innerHTML = `
+                        <input type="radio" id="${optionId}" name="question-${qIndex}" value="${oIndex}" 
+                                onchange="selectAnswer(${qIndex}, ${oIndex})"
+                                class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                        <span class="ml-3 text-gray-700 font-medium">${option.text}</span>
+                    `;
+
+                    optionsContainer.appendChild(label);
+                });
+
+                container.appendChild(qElement);
+            });
+        }
+
+        /**
+         * Updates the selected answer and the UI state for a question.
+         * @param {number} qIndex - The index of the question.
+         * @param {number} oIndex - The index of the selected option.
+         */
+        function selectAnswer(qIndex, oIndex) {
+            if (quizSubmitted) return;
+
+            userAnswers[qIndex] = oIndex;
+            
+            // Highlight the selected option
+            const optionsContainer = document.getElementById(`options-${qIndex}`);
+            const labels = optionsContainer.querySelectorAll('.option-label');
+
+            labels.forEach((label, index) => {
+                if (index === oIndex) {
+                    label.classList.add('selected');
+                } else {
+                    label.classList.remove('selected');
+                }
+            });
+        }
+
+        /**
+         * Calculates the score and updates the UI with results and feedback.
+         */
+        function submitQuiz() {
+            if (quizSubmitted) return;
+            quizSubmitted = true;
+            let score = 0;
+            const totalQuestions = questionsData.length;
+
+            questionsData.forEach((qData, qIndex) => {
+                const userChoiceIndex = userAnswers[qIndex];
+                const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+                const questionElement = document.getElementById(`question-${qIndex}`);
+                const optionsContainer = document.getElementById(`options-${qIndex}`);
+                
+                // Hide or disable the radio inputs
+                optionsContainer.querySelectorAll('input[type="radio"]').forEach(input => input.disabled = true);
+
+                feedbackDiv.classList.remove('hidden');
+                
+                let isCorrect = false;
+
+                if (userChoiceIndex !== null) {
+                    const selectedOption = qData.options[userChoiceIndex];
+                    isCorrect = selectedOption.isCorrect;
+                }
+
+                // 1. Determine Correct Answer
+                const correctAnswerIndex = qData.options.findIndex(opt => opt.isCorrect);
+                const correctRationale = qData.options[correctAnswerIndex].rationale;
+                const correctOptionLabel = optionsContainer.querySelector(`label[for="q${qIndex}o${correctAnswerIndex}"]`);
+                
+                // 2. Apply Correct/Incorrect Styling to Cards
+                if (isCorrect) {
+                    score++;
+                    questionElement.classList.replace('border-gray-300', 'border-green-500');
+                    feedbackDiv.innerHTML = `<p class="font-bold text-green-700">Correct!</p><p class="text-gray-600">${correctRationale}</p>`;
+                    feedbackDiv.classList.add('border-green-500');
+                    feedbackDiv.classList.remove('border-blue-500');
+                } else {
+                    questionElement.classList.replace('border-gray-300', 'border-red-500');
+                    feedbackDiv.innerHTML = `<p class="font-bold text-red-700">Incorrect. The correct answer was: ${qData.options[correctAnswerIndex].text}</p><p class="text-gray-600">${correctRationale}</p>`;
+                    feedbackDiv.classList.add('border-red-500');
+                    feedbackDiv.classList.remove('border-blue-500');
+                }
+
+                // 3. Highlight options based on result
+                optionsContainer.querySelectorAll('.option-label').forEach((label, index) => {
+                    label.classList.remove('selected');
+                    
+                    if (index === correctAnswerIndex) {
+                        // Highlight the correct answer
+                        label.classList.add('correct-answer');
+                    } else if (index === userChoiceIndex && !isCorrect) {
+                        // Highlight the user's incorrect choice
+                        label.classList.add('incorrect-answer');
+                    }
+                    label.classList.remove('hover:bg-f1f5f9');
+                    label.style.cursor = 'default';
+                });
+
+            });
+
+            // Display Results Modal
+            displayResults(score, totalQuestions);
+        }
+
+        /**
+         * Displays the final results modal.
+         * @param {number} score - The user's score.
+         * @param {number} total - The total number of questions.
+         */
+        function displayResults(score, total) {
+            const percentage = Math.round((score / total) * 100);
+            document.getElementById('score-display').textContent = `${score} / ${total}`;
+
+            let message = '';
+            if (percentage === 100) {
+                message = "Perfect Score! You are an R expert!";
+                document.getElementById('score-display').classList.replace('text-blue-600', 'text-green-600');
+            } else if (percentage >= 80) {
+                message = "Excellent job! You have a strong grasp of R fundamentals.";
+            } else if (percentage >= 50) {
+                message = "Good effort! Review the rationales to sharpen your skills.";
+                document.getElementById('score-display').classList.replace('text-blue-600', 'text-yellow-600');
+            } else {
+                message = "Keep practicing! Reviewing these core concepts will help tremendously.";
+                document.getElementById('score-display').classList.replace('text-blue-600', 'text-red-600');
+            }
+            document.getElementById('grade-message').textContent = message;
+
+            document.getElementById('results-container').classList.remove('hidden');
+            document.getElementById('submit-button').disabled = true;
+        }
+
+        // Initialize the quiz when the page loads
+        window.onload = renderQuiz;
+    </script>
+</body>
+</html>
